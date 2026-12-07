@@ -4,7 +4,10 @@ model:
 
 platform_toolsets:
   cli: [mcp-iot]
-  api_server: [mcp-iot]
+  api_server: [mcp-iot, search]
+
+web:
+  search_backend: openai-native
 
 tools:
   tool_search:
