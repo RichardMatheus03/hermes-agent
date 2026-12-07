@@ -13,7 +13,7 @@ services:
       HA_UMIDADE_ENTITY_ID: "${HA_UMIDADE_ENTITY_ID:?Defina HA_UMIDADE_ENTITY_ID no .env}"
       TZ: America/Fortaleza
     ports:
-      - "${HERMES_BIND_ADDRESS:-0.0.0.0}:${HERMES_PORT:-8642}:8642"
+      - "${HERMES_PORT:-8642}:8642"
     volumes:
       - hermes_data:/opt/data
       - ./config.yaml:/opt/data/config.yaml:ro
