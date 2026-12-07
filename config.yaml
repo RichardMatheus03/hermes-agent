@@ -1,6 +1,6 @@
 model:
   provider: openai-codex
-  default: gpt-6-sol
+  default: gpt-6-luna
 
 platform_toolsets:
   cli: [mcp-iot]
