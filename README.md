@@ -28,9 +28,9 @@ As ferramentas aceitam `temperatura` ou `umidade` e consultam apenas as duas ent
 
 ## Chamar a API do Hermes
 
-A API escuta em `127.0.0.1:8642` por padrão. Para chamar de outra VPS, use um proxy HTTPS na VPS do Hermes ou vincule `HERMES_BIND_ADDRESS` ao IP da sua rede VPN. O endereço que o serviço chamador deve usar termina em `/v1/chat/completions` e a autenticação usa `HERMES_API_KEY` como token Bearer. [API do Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server)
+A API escuta externamente em `0.0.0.0:8642` por padrão (`HERMES_BIND_ADDRESS=0.0.0.0` e `HERMES_PORT=8642`), respondendo via HTTP em `http://<IP_DA_VPS>:8642`. Garanta que a porta `8642` esteja liberada no firewall/security group da VPS (preferencialmente restrita aos IPs de origem confiáveis ou atrás de HTTPS). O endereço que o serviço chamador deve usar termina em `/v1/chat/completions` e a autenticação usa `HERMES_API_KEY` como token Bearer. [API do Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server)
 
-Para testar na própria VPS do Hermes, informe a chave em `HERMES_API_KEY` no terminal e faça a consulta abaixo.
+Para testar na VPS do Hermes (ou remotamente substituindo `127.0.0.1` pelo IP da VPS), informe a chave em `HERMES_API_KEY` no terminal e faça a consulta abaixo.
 
 ```bash
 read -rs HERMES_API_KEY
