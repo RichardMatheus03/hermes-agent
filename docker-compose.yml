@@ -7,8 +7,6 @@ services:
       API_SERVER_ENABLED: "true"
       API_SERVER_HOST: "0.0.0.0"
       API_SERVER_KEY: "${HERMES_API_KEY:?Defina HERMES_API_KEY no .env}"
-      OPENROUTER_BASE_URL: "${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}"
-      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:?Defina OPENROUTER_API_KEY no .env}"
       HA_URL: "${HA_URL:?Defina HA_URL no .env}"
       HA_TOKEN: "${HA_TOKEN:?Defina HA_TOKEN no .env}"
       HA_TEMPERATURA_ENTITY_ID: "${HA_TEMPERATURA_ENTITY_ID:?Defina HA_TEMPERATURA_ENTITY_ID no .env}"

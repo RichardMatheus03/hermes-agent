@@ -1,20 +1,21 @@
 # Hermes para o projeto IoT
 
-O Hermes roda na VPS do agente e consulta as entidades de temperatura e umidade do Home Assistant pela API REST. A inferência roda no OpenRouter. O modelo inicial é `openai/gpt-5-mini` e pode ser ajustado no `config.yaml`. [Provedores do Hermes](https://hermes-agent.nousresearch.com/docs/integrations/providers)
+O Hermes roda na VPS do agente e consulta as entidades de temperatura e umidade do Home Assistant pela API REST. A configuração usa o provedor `openai-codex` com login pela conta do ChatGPT. O modelo inicial é `gpt-6-sol` e pode ser ajustado no `config.yaml`. [Provedores do Hermes](https://hermes-agent.nousresearch.com/docs/integrations/providers)
 
 ## Primeira configuração
 
 1. Copie `.env.example` para `.env` na VPS do Hermes.
-2. Preencha `OPENROUTER_API_KEY` com a chave do provedor e gere uma chave própria para `HERMES_API_KEY` com `openssl rand -hex 32`.
+2. Gere uma chave própria para `HERMES_API_KEY` com `openssl rand -hex 32`. Essa chave autentica a ponte na API do Hermes.
 3. Confirme que `HA_URL` é acessível da VPS do Hermes. Crie um token de acesso de longa duração no perfil do Home Assistant e salve em `HA_TOKEN`. Copie os IDs reais das duas entidades em **Ferramentas do desenvolvedor → Estados**. [Autenticação da API do Home Assistant](https://contributors.home-assistant.io/core/internals/rest-api/#authentication)
-4. Inicie o serviço e confira o registro das ferramentas.
+4. Habilite o login por código de dispositivo nas configurações de segurança da sua conta do ChatGPT. Execute o primeiro comando abaixo e conclua a autorização no navegador. Depois inicie o serviço e confira o registro das ferramentas. [Autenticação por código de dispositivo](https://learn.chatgpt.com/docs/auth#login-on-headless-devices)
 
 ```bash
+docker compose run --rm hermes auth add openai-codex --type oauth --no-browser
 docker compose up -d --wait
 docker compose exec hermes hermes mcp test iot
 ```
 
-O volume `hermes_data` guarda as sessões e os dados do Hermes. Para alterar o modelo, as instruções do agente ou a configuração MCP, edite os arquivos do repositório e execute `docker compose up -d --force-recreate --wait`. [Hermes em Docker](https://hermes-agent.nousresearch.com/docs/user-guide/docker)
+O volume `hermes_data` guarda as credenciais OAuth, as sessões e os dados do Hermes. Para alterar o modelo, as instruções do agente ou a configuração MCP, edite os arquivos do repositório e execute `docker compose up -d --force-recreate --wait`. [Hermes em Docker](https://hermes-agent.nousresearch.com/docs/user-guide/docker)
 
 ## Ferramentas
 
