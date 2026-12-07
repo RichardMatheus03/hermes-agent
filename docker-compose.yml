@@ -1,0 +1,36 @@
+services:
+  hermes:
+    image: nousresearch/hermes-agent:stable@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+    command: ["gateway", "run"]
+    restart: unless-stopped
+    environment:
+      API_SERVER_ENABLED: "true"
+      API_SERVER_HOST: "0.0.0.0"
+      API_SERVER_KEY: "${HERMES_API_KEY:?Defina HERMES_API_KEY no .env}"
+      OPENROUTER_BASE_URL: "${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:?Defina OPENROUTER_API_KEY no .env}"
+      HA_URL: "${HA_URL:?Defina HA_URL no .env}"
+      HA_TOKEN: "${HA_TOKEN:?Defina HA_TOKEN no .env}"
+      HA_TEMPERATURA_ENTITY_ID: "${HA_TEMPERATURA_ENTITY_ID:?Defina HA_TEMPERATURA_ENTITY_ID no .env}"
+      HA_UMIDADE_ENTITY_ID: "${HA_UMIDADE_ENTITY_ID:?Defina HA_UMIDADE_ENTITY_ID no .env}"
+      TZ: America/Fortaleza
+    ports:
+      - "${HERMES_BIND_ADDRESS:-127.0.0.1}:${HERMES_PORT:-8642}:8642"
+    volumes:
+      - hermes_data:/opt/data
+      - ./config.yaml:/opt/data/config.yaml:ro
+      - ./SOUL.md:/opt/data/SOUL.md:ro
+      - ./ferramentas:/opt/iot-tools:ro
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - from urllib.request import urlopen; urlopen('http://127.0.0.1:8642/health', timeout=3).close()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+
+volumes:
+  hermes_data:

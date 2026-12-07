@@ -1,0 +1,25 @@
+model:
+  provider: openrouter
+  default: openai/gpt-5-mini
+
+platform_toolsets:
+  cli: [mcp-iot]
+  api_server: [mcp-iot]
+
+tools:
+  tool_search:
+    enabled: "off"
+
+mcp_servers:
+  iot:
+    command: /opt/hermes/.venv/bin/python
+    args: ["/opt/iot-tools/sensores.py"]
+    env:
+      HA_URL: "${HA_URL}"
+      HA_TOKEN: "${HA_TOKEN}"
+      HA_TEMPERATURA_ENTITY_ID: "${HA_TEMPERATURA_ENTITY_ID}"
+      HA_UMIDADE_ENTITY_ID: "${HA_UMIDADE_ENTITY_ID}"
+    tools:
+      include: [ler_sensor, consultar_historico]
+      resources: false
+      prompts: false
