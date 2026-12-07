@@ -23,8 +23,11 @@ O volume `hermes_data` guarda as credenciais OAuth, as sessões e os dados do He
 | --- | --- |
 | `ler_sensor(nome)` | Último valor registrado, unidade e carimbo de atualização da entidade. |
 | `consultar_historico(sensor, horas)` | Mínimo, máximo, média ponderada pelo tempo e tendência no período. A tendência compara o primeiro e o último valor válidos. |
+| `controlar_dispositivo(nome, acao)` | Envia o comando `ligar` ou `desligar` para `ventilador_virtual`. |
 
-As ferramentas aceitam `temperatura` ou `umidade` e consultam apenas as duas entidades configuradas. O histórico depende das leituras registradas pelo Home Assistant. A média considera quanto tempo cada estado válido durou, pois o ESP32 publica a mudança de valor. [API de estados e histórico](https://contributors.home-assistant.io/core/internals/rest-api/)
+As ferramentas de leitura aceitam `temperatura` ou `umidade` e consultam apenas as duas entidades configuradas. O histórico depende das leituras registradas pelo Home Assistant. A média considera quanto tempo cada estado válido durou, pois o ESP32 publica a mudança de valor. [API de estados e histórico](https://contributors.home-assistant.io/core/internals/rest-api/)
+
+Para exibir o ventilador virtual no painel, crie um interruptor MQTT no Home Assistant com `casa/sala/ventilador_virtual` como tópico de comando e de estado. Use `ON` para ligado e `OFF` para desligado. Ative **Retain** para preservar o estado quando o comando for enviado pelo painel. A ferramenta também usa `retain` ao publicar pelo Home Assistant. [Configuração de interruptores MQTT](https://www.home-assistant.io/integrations/switch.mqtt/)
 
 ## Chamar a API do Hermes
 

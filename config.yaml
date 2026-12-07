@@ -23,6 +23,6 @@ mcp_servers:
       HA_TEMPERATURA_ENTITY_ID: "${HA_TEMPERATURA_ENTITY_ID}"
       HA_UMIDADE_ENTITY_ID: "${HA_UMIDADE_ENTITY_ID}"
     tools:
-      include: [ler_sensor, consultar_historico]
+      include: [ler_sensor, consultar_historico, controlar_dispositivo]
       resources: false
       prompts: false

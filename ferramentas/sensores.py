@@ -17,13 +17,19 @@ ENTIDADES = {
 }
 
 
-def consultar_home_assistant(
-    caminho: str, parametros: dict[str, str] | None = None
+def chamar_home_assistant(
+    metodo: Literal["GET", "POST"],
+    caminho: str,
+    *,
+    parametros: dict[str, str] | None = None,
+    dados: dict[str, str | bool] | None = None,
 ) -> Any:
     try:
-        resposta = httpx.get(
+        resposta = httpx.request(
+            metodo,
             f"{HA_URL}{caminho}",
             params=parametros,
+            json=dados,
             headers={"Authorization": f"Bearer {HA_TOKEN}"},
             timeout=10,
         )
@@ -52,7 +58,7 @@ def valor_numerico(estado: str) -> float | None:
 def ler_sensor(nome: Literal["temperatura", "umidade"]) -> dict[str, Any]:
     """Retorna a última leitura de temperatura ou umidade da sala."""
     entidade = ENTIDADES[nome]
-    estado = consultar_home_assistant(f"/api/states/{entidade}")
+    estado = chamar_home_assistant("GET", f"/api/states/{entidade}")
     valor = valor_numerico(estado["state"])
     if valor is None:
         raise ToolError(f"O sensor de {nome} está sem uma leitura válida.")
@@ -75,9 +81,10 @@ def consultar_historico(
 
     fim = datetime.now(timezone.utc)
     inicio = fim - timedelta(hours=horas)
-    historico = consultar_home_assistant(
+    historico = chamar_home_assistant(
+        "GET",
         f"/api/history/period/{inicio.isoformat()}",
-        {
+        parametros={
             "filter_entity_id": ENTIDADES[sensor],
             "end_time": fim.isoformat(),
             "minimal_response": "true",
@@ -128,6 +135,27 @@ def consultar_historico(
         "maximo": max(valores),
         "tendencia": tendencia,
     }
+
+
+@mcp.tool()
+def controlar_dispositivo(
+    nome: Literal["ventilador_virtual"], acao: Literal["ligar", "desligar"]
+) -> dict[str, str]:
+    """Liga ou desliga o ventilador virtual do Home Assistant por MQTT."""
+    comandos = {"ligar": "ON", "desligar": "OFF"}
+    if nome != "ventilador_virtual" or acao not in comandos:
+        raise ToolError("Use ventilador_virtual com a ação ligar ou desligar.")
+
+    chamar_home_assistant(
+        "POST",
+        "/api/services/mqtt/publish",
+        dados={
+            "topic": "casa/sala/ventilador_virtual",
+            "payload": comandos[acao],
+            "retain": True,
+        },
+    )
+    return {"dispositivo": nome, "acao": acao, "status": "comando_enviado"}
 
 
 if __name__ == "__main__":
