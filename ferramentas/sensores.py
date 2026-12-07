@@ -158,5 +158,16 @@ def controlar_dispositivo(
     return {"dispositivo": nome, "acao": acao, "status": "comando_enviado"}
 
 
+@mcp.tool()
+def consultar_status_ventilador() -> dict[str, str]:
+    """Consulta se o ventilador virtual está ligado ou desligado no Home Assistant."""
+    entidade = chamar_home_assistant("GET", "/api/states/switch.ventilador_virtual")
+    status = {"on": "ligado", "off": "desligado"}.get(entidade.get("state"))
+    if status is None:
+        raise ToolError("O estado do ventilador virtual está indisponível no Home Assistant.")
+
+    return {"dispositivo": "ventilador_virtual", "status": status}
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")
